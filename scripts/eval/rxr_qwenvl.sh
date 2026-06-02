@@ -47,6 +47,21 @@ for IDX in "${!GPULIST[@]}"; do
 done
 SERVER_PORTS_CSV="$(IFS=,; echo "${SERVER_PORTS[*]}")"
 
+PIDS=()
+cleanup() {
+    local exit_code=$?
+    trap - INT TERM EXIT
+    if [[ "${#PIDS[@]}" -gt 0 ]]; then
+        echo "Stopping eval processes: ${PIDS[*]}"
+        kill -TERM "${PIDS[@]}" 2>/dev/null || true
+        sleep 1
+        kill -KILL "${PIDS[@]}" 2>/dev/null || true
+        wait "${PIDS[@]}" 2>/dev/null || true
+    fi
+    exit "${exit_code}"
+}
+trap cleanup INT TERM EXIT
+
 for IDX in "${!GPULIST[@]}"; do
     CHUNK_IDX=$((IDX + IDX_START))
     SERVER_PORT="${SERVER_PORTS[$IDX]}"
@@ -71,6 +86,9 @@ for IDX in "${!GPULIST[@]}"; do
         EVAL.QWENVL_SERVER_WAIT_TIMEOUT "${SERVER_WAIT_TIMEOUT}" \
         EVAL.QWENVL_MAX_NEW_TOKENS "${MAX_NEW_TOKENS}" \
         EVAL.QWENVL_NUM_VIDEO_FRAMES "${NUM_VIDEO_FRAMES}" &
+    PIDS+=("$!")
 done
 
-wait
+wait "${PIDS[@]}"
+PIDS=()
+trap - INT TERM EXIT
