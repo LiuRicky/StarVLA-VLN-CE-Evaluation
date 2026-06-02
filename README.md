@@ -75,7 +75,6 @@ Fix WebDataset version for VLN-CE compatibility:
 pip install webdataset==0.1.103
 ```
 
-
 The Qwen-VL model is not loaded locally by the evaluator. Start the StarVLA Qwen-VL websocket servers separately before evaluation. For multi-GPU evaluation, the evaluator expects consecutive server ports, for example `6694-6701` for 8 GPUs.
 
 ## Data Preparation
@@ -176,3 +175,12 @@ python scripts/eval_jsons.py eval_out/Qwen3-VL-Nav/RxR-VLN-CE-v1/val_unseen/ 8
 ```
 
 Replace the result directory with the actual output path if your run uses a different `VIDEO_PATH`, dataset, or split.
+
+## Acknowledgements
+
+This evaluation code builds on and benefits from the following open-source projects:
+
+- [Habitat-Sim](https://github.com/facebookresearch/habitat-sim)
+- [Habitat-Lab](https://github.com/facebookresearch/habitat-lab)
+- [VLN-CE](https://github.com/jacobkrantz/VLN-CE)
+- [NaVILA](https://github.com/AnjieCheng/NaVILA)
